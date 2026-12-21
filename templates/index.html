@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Concrete Mix Design System</title>
+  <title>Florida Home Build Budget Estimator</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
@@ -12,13 +12,124 @@
     <div class="header-inner">
       <div class="logo">🏗️</div>
       <div>
-        <h1>Concrete Mix Design System</h1>
-        <p class="subtitle">ACI 318 / KDS 14 20 10 Based &nbsp;|&nbsp; Random Forest ML Strength Prediction</p>
+        <h1>Florida Home Build Budget Estimator</h1>
+        <p class="subtitle">Land + construction, from a ZIP code &nbsp;|&nbsp; Rough planning estimate</p>
       </div>
     </div>
   </header>
 
   <main>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-panel="panel-budget">Budget Estimate</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-panel="panel-concrete">Concrete Details</button>
+    </div>
+
+    <div id="panel-budget">
+    <div class="layout">
+      <section class="card form-card">
+        <h2>Your Florida Home</h2>
+        <form id="estimate-form" novalidate>
+          <div class="field">
+            <label for="e-zip">ZIP code</label>
+            <input type="text" id="e-zip" inputmode="numeric" maxlength="5" placeholder="e.g. 32801" autocomplete="postal-code" />
+          </div>
+          <div class="field">
+            <label for="e-area">Living area (sq ft) <span class="hint">(no garage)</span></label>
+            <input type="number" id="e-area" value="2000" min="400" max="10000" />
+            <div class="chips" data-target="e-area">
+              <button type="button" class="chip" data-value="1400">Small 1,400</button>
+              <button type="button" class="chip active" data-value="2000">Medium 2,000</button>
+              <button type="button" class="chip" data-value="3000">Large 3,000</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Floors</label>
+            <div class="chips" data-target="e-floors">
+              <button type="button" class="chip active" data-value="1">1</button>
+              <button type="button" class="chip" data-value="2">2</button>
+              <button type="button" class="chip" data-value="3">3</button>
+            </div>
+            <input type="hidden" id="e-floors" value="1" />
+          </div>
+          <div class="field">
+            <label>Finish level</label>
+            <div class="chips" data-target="e-finish">
+              {% for key, f in finishes.items() %}
+              <button type="button" class="chip {% if key == 'standard' %}active{% endif %}" data-value="{{ key }}">{{ f.name }}</button>
+              {% endfor %}
+            </div>
+            <input type="hidden" id="e-finish" value="standard" />
+          </div>
+          <div class="field">
+            <label>Land</label>
+            <div class="chips chips-wrap" data-target="e-lot">
+              {% for key, l in lots.items() %}
+              <button type="button" class="chip {% if key == 'typical' %}active{% endif %}" data-value="{{ key }}">{{ l.name }}</button>
+              {% endfor %}
+            </div>
+            <input type="hidden" id="e-lot" value="typical" />
+          </div>
+          <div class="field">
+            <label for="e-psf">Your build price per sq ft <span class="hint">(optional)</span></label>
+            <input type="number" id="e-psf" min="50" max="1500" placeholder="e.g. from a contractor quote" />
+          </div>
+          <button type="submit" id="e-btn">Estimate Budget</button>
+          <p class="error-msg" id="e-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="card result-card">
+        <div class="placeholder" id="e-placeholder">
+          <div class="placeholder-icon">🏠</div>
+          <p>Enter a Florida ZIP code and click Estimate Budget.</p>
+        </div>
+        <div id="e-result" hidden>
+          <p class="result-meta" id="e-meta"></p>
+          <p class="range-label">Estimated total: land + construction</p>
+          <p class="range-value" id="e-range"></p>
+          <div class="metrics-grid">
+            <div class="metric"><span class="metric-label">Land (rough)</span><span class="metric-value" id="e-land"></span></div>
+            <div class="metric"><span class="metric-label">Construction</span><span class="metric-value" id="e-build"></span></div>
+            <div class="metric"><span class="metric-label">10% contingency</span><span class="metric-value" id="e-contingency"></span></div>
+            <div class="metric"><span class="metric-label">Budget to prepare</span><span class="metric-value" id="e-budget"></span></div>
+          </div>
+          <p class="basis" id="e-land-basis"></p>
+          <p class="basis" id="e-basis"></p>
+
+          <h3 class="sub-title">Where the construction money goes</h3>
+          <div id="e-breakdown"></div>
+          <p class="basis">Split uses NAHB 2024 national averages. It is not a quote for your house.</p>
+
+          <div class="excluded">
+            <h3>Not included</h3>
+            <ul id="e-excluded"></ul>
+          </div>
+
+          <h3 class="sub-title">Request a contractor estimate</h3>
+          <div class="letter-grid">
+            <input class="letter-field" id="l-rooms" placeholder="Bedrooms / bathrooms" aria-label="Bedrooms and bathrooms" />
+            <input class="letter-field" id="l-foundation" placeholder="Foundation (slab, stem wall)" aria-label="Foundation" />
+            <input class="letter-field" id="l-garage" placeholder="Garage (none, 1-car, 2-car)" aria-label="Garage" />
+            <input class="letter-field" id="l-plans" placeholder="Plans (none, sketch, full drawings)" aria-label="Plans" />
+            <input class="letter-field" id="l-date" placeholder="Target move-in date" aria-label="Target move-in date" />
+          </div>
+          <textarea id="letter" rows="16" aria-label="Estimate request letter"></textarea>
+          <button type="button" id="copy-btn">Copy request</button>
+          <p class="basis" id="copy-status" aria-live="polite"></p>
+
+          <p class="basis">This estimate is instant. A detailed contractor bid for a new home usually takes a few weeks, and only that bid reflects your lot, design and local prices.</p>
+          <p class="ref">
+            Sources: <a href="https://www.census.gov/construction/chars/current.html" target="_blank" rel="noopener">U.S. Census, Contract Price per Square Foot (2025)</a> ·
+            <a href="https://www.nahb.org/-/media/NAHB/news-and-economics/docs/housing-economics-plus/special-studies/2025/special-study-cost-of-constructing-a-home-2024-january-2025.pdf" target="_blank" rel="noopener">NAHB Cost of Constructing a Home (2024)</a> ·
+            <a href="https://data.census.gov/table/ACSDT5Y2024.B25077" target="_blank" rel="noopener">Census ACS 2020-2024, median home value (B25077)</a><br />
+            Finish and lot-size adjustments, the land rule of thumb, low/high ranges and contingency are planning assumptions.
+          </p>
+        </div>
+      </section>
+    </div>
+    </div>
+
+    <div id="panel-concrete" hidden>
     <div class="layout">
 
       <!-- ── INPUT FORM ──────────────────────────────── -->
@@ -48,7 +159,7 @@
         <!-- Floors -->
         <div class="field" id="floor-field">
           <label for="floors">Number of Floors <span class="hint">(buildings only)</span></label>
-          <input type="number" id="floors" value="5" min="1" max="150" />
+          <input type="number" id="floors" value="2" min="1" max="150" />
         </div>
 
         <!-- Use Case -->
@@ -93,7 +204,7 @@
 
       <!-- ── RESULT PANEL ────────────────────────────── -->
       <section class="card result-card" id="result-panel">
-        <div id="placeholder">
+        <div class="placeholder" id="placeholder">
           <div class="placeholder-icon">📐</div>
           <p>Select your project conditions and click Calculate.</p>
         </div>
@@ -166,7 +277,7 @@
           <div class="section-divider"></div>
           <div class="cost-card">
             <div class="cost-header">
-              <span>💰 Cost Analysis <span class="ml-sub" id="r-region-label"></span></span>
+              <span>💰 Concrete material cost only <span class="ml-sub" id="r-region-label"></span></span>
               <span class="cost-total" id="r-cost-total"></span>
             </div>
             <div id="r-cost-bars"></div>
@@ -202,10 +313,11 @@
         {% endfor %}
       </div>
     </section>
+    </div>
   </main>
 
   <footer>
-    <p>Civil Engineering · Concrete Mix Design &amp; ML Prediction Tool &nbsp;|&nbsp; ACI 318 · UCI Dataset (Yeh, 1998)</p>
+    <p>Planning estimates only, not a quote &nbsp;|&nbsp; Census · NAHB · ACI 318 · UCI Dataset (Yeh, 1998)</p>
   </footer>
 
   <script>
@@ -333,6 +445,7 @@
           body: JSON.stringify(payload),
         });
         const d = await res.json();
+        if (!res.ok) { alert(d.error || "Request failed."); return; }
         d._region_name = regionSelect.options[regionSelect.selectedIndex].text;
         showResult(d);
       } catch (e) {
@@ -398,11 +511,11 @@
 
       const diff = (pred - d.fck).toFixed(1);
       const compare = document.getElementById("r-ml-compare");
-      if (pred >= d.fck) {
-        compare.textContent = `Design ${d.fck} MPa: +${diff} MPa above ✅ Safe`;
+      if (pred >= d.required_avg_strength) {
+        compare.textContent = `Design ${d.fck} MPa: +${diff} MPa, meets the ${d.required_avg_strength} MPa mix target`;
         compare.className   = "ml-compare ok";
       } else {
-        compare.textContent = `Design ${d.fck} MPa: ${diff} MPa below ⚠️ Review needed`;
+        compare.textContent = `Below the ${d.required_avg_strength} MPa mix target for ${d.fck} MPa design ⚠️ Lab trial needed`;
         compare.className   = "ml-compare warn";
       }
 
@@ -446,5 +559,6 @@
       }
     }
   </script>
+  <script src="{{ url_for('static', filename='estimate.js') }}"></script>
 </body>
 </html>
