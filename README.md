@@ -1,4 +1,4 @@
-# Concrete Compressive Strength — ML Prediction & Mix Design System
+﻿# Concrete Compressive Strength — ML Prediction & Mix Design System
 
 > Civil Engineering · Machine Learning · Flask Web Application  
 
@@ -77,3 +77,17 @@ Accurate strength prediction enables engineers to:
 - Reduce laboratory testing costs
 - Make faster decisions during the structural design phase
 - Compare cost efficiency across regional material prices
+
+## Phase 3 — Florida Home Build Budget Estimator
+
+`estimate_data.py` · `static/estimate.js` · `data/fl_zip_home_values.csv`
+
+Enter a Florida ZIP code, pick size, floors, finish and lot, and get a rough land + construction budget, plus a ready-to-send estimate request letter for contractors.
+
+- Construction price per sq ft: U.S. Census Bureau, median contract price per square foot of contractor-built homes, South region (2025)
+- Construction cost split: NAHB, Cost of Constructing a Home (2024)
+- Land: rule of thumb (13.7% NAHB lot share) applied to the ZIP's median home value, ACS 2020-2024 table B25077
+- Finish and lot-size adjustments, low/high ranges and contingency are planning assumptions
+- Planning estimate only. It is not a quote or an appraisal
+
+Concrete data: UCI Concrete Compressive Strength (Yeh, 1998), CC BY 4.0, stored in `data/`.
