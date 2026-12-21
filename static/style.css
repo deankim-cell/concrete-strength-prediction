@@ -94,7 +94,7 @@ button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 }
 
 /* ── PLACEHOLDER ─────────────────────────────────────── */
-#placeholder {
+.placeholder {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -448,3 +448,56 @@ footer {
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
   .cost-row { grid-template-columns: 80px 1fr 70px 32px; }
 }
+
+/* ── TABS & BUDGET ESTIMATE ──────────────────────────── */
+[hidden] { display: none !important; }
+.layout > * { min-width: 0; }
+.tabs { display: flex; gap: .5rem; margin-bottom: 1.25rem; }
+.tab {
+  width: auto; margin: 0; padding: .6rem 1.1rem; font-size: .9rem;
+  background: white; color: #475569; border: 1.5px solid #cbd5e1;
+}
+.tab.active { background: #1d4ed8; border-color: #1d4ed8; color: white; }
+.error-msg { margin-top: .75rem; font-size: .85rem; color: #b91c1c; }
+.range-label { margin-top: 1rem; font-size: .8rem; color: #64748b; }
+.range-value { font-size: 2rem; font-weight: 800; color: #1e40af; margin-bottom: 1rem; }
+.basis { font-size: .78rem; color: #64748b; margin: .5rem 0; line-height: 1.5; }
+.sub-title { font-size: .95rem; margin: 1.4rem 0 .75rem; }
+.stage-row {
+  display: grid; grid-template-columns: minmax(0, 250px) 1fr 80px;
+  gap: .6rem; align-items: center; font-size: .8rem; margin-bottom: .45rem;
+}
+.stage-fill { background: #2563eb; }
+.stage-val { text-align: right; color: #334155; }
+.excluded {
+  background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+  padding: .9rem 1.1rem; margin-top: 1rem;
+}
+.excluded h3 { font-size: .88rem; color: #92400e; margin-bottom: .4rem; }
+.excluded ul { padding-left: 1.2rem; font-size: .83rem; color: #78350f; line-height: 1.6; }
+.letter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; margin-bottom: .6rem; }
+.letter-grid input, #letter {
+  width: 100%; padding: .5rem .65rem; border: 1.5px solid #cbd5e1;
+  border-radius: 8px; font: inherit; font-size: .83rem; color: #1e293b;
+}
+#letter { resize: vertical; line-height: 1.5; }
+.ref a { color: #475569; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .letter-grid { grid-template-columns: 1fr; }
+  .stage-row { grid-template-columns: minmax(0, 1fr) 80px; }
+  .stage-row .cost-bar-track { display: none; }
+  .range-value { font-size: 1.5rem; }
+}
+
+/* ── CHOICE CHIPS ────────────────────────────────────── */
+.chips { display: flex; gap: .4rem; margin-top: .4rem; }
+.chips-wrap { flex-wrap: wrap; }
+.chip {
+  width: auto; flex: 1; margin: 0; padding: .5rem .6rem; font-size: .8rem;
+  background: white; color: #475569; border: 1.5px solid #cbd5e1;
+}
+.chip.active { background: #eff6ff; border-color: #2563eb; color: #1e40af; }
+#e-zip { width: 100%; padding: .6rem .75rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: .93rem; }
+#e-zip:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
